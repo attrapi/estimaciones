@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estimaciones · ATTRAPI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  /* Paleta institucional ATTRAPI · Gobierno de México */
+  --gob-guinda: #691c32;
+  --gob-guinda-dark: #4e1426;
+  --gob-guinda-soft: #8a3245;
+  --gob-gold: #b08d57;
+  --gob-gold-light: #c9a961;
+  --gob-dark: #10312b;
+  --gob-text: #1a1a1a;
+  --gob-muted: #6b6b6b;
+  --gob-border: #d9d9d9;
+  --gob-border-soft: #ececec;
+  --gob-bg: #fafafa;
+  --gob-bg-soft: #f4f4f4;
+  --gob-card: #ffffff;
+
+  /* Project colors (matching original) */
+  --qi-1: #5b4540;     /* ARTF/026-OP - guinda oscuro */
+  --qi-2: #6b6b73;     /* ARTF/018-SOP - gris */
+  --qi-3: #2d2e44;     /* ARTF/061-OP - azul oscuro */
+  --qi-4: #4a6b3e;     /* ARTF/059-SOP - verde */
+  --qi-5: #b5b5b0;     /* ATTRAPI/013-OP - beige */
+  --qi-6: #c9a961;     /* ARTF/072-SOP - dorado */
+  --qi-7: #c44853;     /* ATTRAPI/018-OP - rojo */
+  --qi-8: #2d6b6b;     /* ATTRAPI/014-SOP - turquesa */
+
+  --snl-1: #cce6ed;    /* ARTF/058-OP */
+  --snl-2: #c5cdb8;    /* ARTF/021-SOP */
+  --snl-3: #9ba3c4;    /* ATTRAPI-024-OP */
+  --snl-4: #8a8a8a;    /* ATTRAPI/015-SOP */
+  --snl-5: #2d6b6b;    /* ATTRAPI/SA/003 */
+  --snl-6: #8a9bab;    /* ATTRAPI/033-SOP */
+  --snl-7: #4a5a8a;    /* ARTF/086-OP */
+  --snl-8: #c48a9b;    /* ARTF/070-SOP */
+  --snl-9: #4a5e3a;    /* ARTF/027-OP */
+  --snl-10: #c9b58a;   /* ARTF/017-SOP */
+  --snl-11: #2d2e44;   /* ARTF/060-OP */
+  --snl-12: #2d6b73;   /* ARTF/055-SOP */
+  --snl-13: #4a5e3a;   /* ATTRAPI/006-SOP */
+
+  /* Status */
+  --status-paid: #279a64;
+  --status-pending: #e8a33d;
+  --status-rejected: #c44853;
+  --status-license: #8a8a8a;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Noto Sans', sans-serif;
+  background: var(--gob-bg);
+  color: var(--gob-text);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.serif { font-family: 'Noto Serif', serif; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+
+/* ============ TOP BANNER (estilo gob.mx) ============ */
+.gob-banner {
+  background: var(--gob-dark);
+  color: white;
+  padding: 8px 0;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+}
+
+.gob-banner-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.gob-link { color: white; text-decoration: none; font-weight: 500; }
+
+/* ============ HEADER INSTITUCIONAL ============ */
+.institutional-header {
+  background: var(--gob-card);
+  border-bottom: 4px solid var(--gob-guinda);
+  padding: 24px 0;
+}
+
+.header-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.logo-block {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.logo-mark {
+  width: 60px;
+  height: 60px;
+  background: var(--gob-guinda);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Noto Serif', serif;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  border-radius: 4px;
+}
+
+.logo-text .org {
+  font-family: 'Noto Serif', serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--gob-guinda);
+  letter-spacing: -0.01em;
+}
+
+.logo-text .sub {
+  font-size: 12px;
+  color: var(--gob-muted);
+  margin-top: 2px;
+}
+
+.header-spacer { flex: 1; }
+
+.header-meta {
+  text-align: right;
+  font-size: 12px;
+  color: var(--gob-muted);
+}
+
+.header-meta strong { color: var(--gob-text); display: block; font-size: 13px; }
+
+/* ============ HERO TITLE ============ */
+.hero {
+  background: linear-gradient(135deg, var(--gob-guinda) 0%, var(--gob-guinda-dark) 100%);
+  color: white;
+  padding: 48px 0 56px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 50%;
+  height: 100%;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 20px,
+      rgba(255,255,255,0.03) 20px,
+      rgba(255,255,255,0.03) 40px
+    );
+  pointer-events: none;
+}
+
+.hero-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 32px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gob-gold-light);
+  margin-bottom: 14px;
+  font-weight: 500;
+}
+
+.hero h1 {
+  font-family: 'Noto Serif', serif;
+  font-size: 48px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin-bottom: 16px;
+}
+
+.hero h1 em {
+  font-style: italic;
+  color: var(--gob-gold-light);
+  font-weight: 400;
+}
+
+.hero p {
+  max-width: 720px;
+  font-size: 15px;
+  line-height: 1.6;
+  opacity: 0.92;
+}
+
+/* ============ NAV TABS (institucional) ============ */
+.tab-nav {
+  background: var(--gob-card);
+  border-bottom: 1px solid var(--gob-border);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.tab-nav-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 32px;
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+}
+
+.tab-btn {
+  background: none;
+  border: none;
+  padding: 18px 22px;
+  font-family: 'Noto Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gob-muted);
+  cursor: pointer;
+  position: relative;
+  white-space: nowrap;
+  transition: color 0.2s;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+}
+
+.tab-btn:hover { color: var(--gob-text); }
+
+.tab-btn.active {
+  color: var(--gob-guinda);
+  border-bottom-color: var(--gob-guinda);
+  font-weight: 600;
+}
+
+.tab-btn .tab-num {
+  display: inline-block;
+  background: var(--gob-bg-soft);
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  margin-left: 6px;
+  color: var(--gob-muted);
+}
+
+.tab-btn.active .tab-num {
+  background: var(--gob-guinda);
+  color: white;
+}
+
+/* ============ MAIN ============ */
+main {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 32px;
+}
+
+.section-title {
+  font-family: 'Noto Serif', serif;
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin-bottom: 6px;
+}
+
+.section-title em { font-style: italic; color: var(--gob-guinda); }
+
+.section-sub {
+  color: var(--gob-muted);
+  font-size: 14px;
+  margin-bottom: 24px;
+  max-width: 800px;
+  line-height: 1.55;
+}
+
+/* ============ STAT CARDS (estilo Archivo-Institucional) ============ */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--gob-border);
+  border: 1px solid var(--gob-border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 32px;
+}
+
+.stat-card {
+  background: var(--gob-card);
+  padding: 24px 22px;
+  position: relative;
+}
+
+.stat-card .stat-label {
+  font-size: 12px;
+  color: var(--gob-muted);
+  font-weight: 500;
+  margin-bottom: 8px;
+  letter-spacing: 0.02em;
+}
+
+.stat-card .stat-value {
+  font-family: 'Noto Serif', serif;
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--gob-text);
+  line-height: 1.1;
+}
+
+.stat-card .stat-meta {
+  font-size: 12px;
+  color: var(--gob-muted);
+  margin-top: 6px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.stat-card.accent { border-top: 3px solid var(--gob-guinda); }
+.stat-card.qi { border-top: 3px solid var(--gob-gold); }
+.stat-card.snl { border-top: 3px solid var(--gob-dark); }
+.stat-card.neutral { border-top: 3px solid var(--gob-muted); }
+
+/* ============ PANEL ============ */
+.panel {
+  background: var(--gob-card);
+  border: 1px solid var(--gob-border);
+  border-radius: 8px;
+  padding: 28px;
+  margin-bottom: 24px;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.panel h3 {
+  font-family: 'Noto Serif', serif;
+  font-size: 20px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.panel .panel-sub {
+  font-size: 13px;
+  color: var(--gob-muted);
+  line-height: 1.5;
+}
+
+/* ============ STACKED BAR (replica original) ============ */
+.stacked-section {
+  margin-bottom: 28px;
+}
+
+.stacked-row {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.stacked-label {
+  font-family: 'Noto Serif', serif;
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--gob-text);
+}
+
+.stacked-bar-wrap {
+  position: relative;
+}
+
+.stacked-total {
+  font-family: 'Noto Serif', serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--gob-text);
+  text-align: center;
+  margin-bottom: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--gob-border);
+  position: relative;
+}
+
+.stacked-total::before, .stacked-total::after {
+  content: '';
+  position: absolute;
+  bottom: 6px;
+  width: 0; height: 0;
+  border-style: solid;
+}
+
+.stacked-total::before {
+  left: 8px;
+  border-width: 5px 8px 5px 0;
+  border-color: transparent var(--gob-muted) transparent transparent;
+}
+
+.stacked-total::after {
+  right: 8px;
+  border-width: 5px 0 5px 8px;
+  border-color: transparent transparent transparent var(--gob-muted);
+}
+
+.stacked-bar {
+  display: flex;
+  height: 56px;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.stacked-segment {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.25s ease;
+  cursor: pointer;
+  border-right: 1px solid rgba(255,255,255,0.15);
+  min-width: 4px;
+}
+
+.stacked-segment:last-child { border-right: none; }
+
+.stacked-segment:hover {
+  filter: brightness(1.15);
+  z-index: 5;
+}
+
+.stacked-segment .seg-pct {
+  font-family: 'Noto Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: white;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  white-space: nowrap;
+}
+
+.stacked-segment.dark .seg-pct { color: white; }
+.stacked-segment.light .seg-pct { color: var(--gob-text); text-shadow: none; }
+
+.stacked-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--gob-muted);
+}
+
+.stacked-axis span {
+  position: relative;
+}
+
+/* ============ LEGEND (con porcentajes) ============ */
+.legend-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-top: 18px;
+}
+
+.legend-item {
+  display: grid;
+  grid-template-columns: 24px 1fr auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.legend-item:hover { background: var(--gob-bg-soft); }
+
+.legend-swatch {
+  width: 24px;
+  height: 14px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.legend-id {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--gob-text);
+}
+
+.legend-id small {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--gob-muted);
+  font-weight: 400;
+  margin-left: 4px;
+  font-size: 11px;
+}
+
+.legend-amount {
+  font-family: 'Noto Serif', serif;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.legend-pct {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gob-guinda);
+  text-align: right;
+  min-width: 60px;
+  white-space: nowrap;
+}
+
+.legend-pct.zero { color: var(--gob-muted); font-weight: 400; }
+
+/* ============ DATA TABLE (estilo institucional) ============ */
+.data-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--gob-border);
+  border-radius: 6px;
+  background: var(--gob-card);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.data-table thead {
+  background: var(--gob-bg-soft);
+  border-bottom: 2px solid var(--gob-guinda);
+}
+
+.data-table th {
+  padding: 12px 14px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--gob-text);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+.data-table th:hover { background: var(--gob-border-soft); }
+
+.data-table th.sorted::after { content: ' ▼'; color: var(--gob-guinda); font-size: 9px; }
+.data-table th.sorted.asc::after { content: ' ▲'; }
+
+.data-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--gob-border-soft);
+  vertical-align: middle;
+}
+
+.data-table tbody tr:hover { background: var(--gob-bg); cursor: pointer; }
+
+.data-table .num { text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-variant-numeric: tabular-nums; }
+.data-table .amt { text-align: right; font-family: 'Noto Serif', serif; font-size: 14px; font-variant-numeric: tabular-nums; font-weight: 500; }
+.data-table .amt.zero { color: var(--gob-muted); }
+.data-table .pct-cell { text-align: right; font-family: 'JetBrains Mono', monospace; font-weight: 600; color: var(--gob-guinda); }
+.data-table .pct-cell.zero { color: var(--gob-muted); font-weight: 400; }
+
+.contract-id {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.tag-qi { background: rgba(176,141,87,0.15); color: var(--gob-gold); border: 1px solid rgba(176,141,87,0.3); }
+.tag-snl { background: rgba(16,49,43,0.1); color: var(--gob-dark); border: 1px solid rgba(16,49,43,0.2); }
+.tag-op { background: rgba(105,28,50,0.08); color: var(--gob-guinda); }
+.tag-sop { background: rgba(107,107,107,0.1); color: var(--gob-muted); }
+
+.tramo-cell {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--gob-guinda);
+}
+
+/* Mini bar in table for visual % */
+.mini-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 140px;
+}
+
+.mini-bar {
+  flex: 1;
+  height: 6px;
+  background: var(--gob-bg-soft);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.mini-bar-fill {
+  height: 100%;
+  background: var(--gob-guinda);
+  border-radius: 3px;
+}
+
+.mini-bar-fill.qi { background: var(--gob-gold); }
+.mini-bar-fill.snl { background: var(--gob-dark); }
+.mini-bar-fill.zero { background: transparent; }
+
+.status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.dot-active { background: var(--status-paid); }
+.dot-pending { background: var(--status-pending); }
+.dot-license { background: var(--status-license); }
+
+/* ============ FILTERS ============ */
+.filter-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.filter-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gob-muted);
+  margin-right: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.filter-chip {
+  background: var(--gob-card);
+  border: 1px solid var(--gob-border);
+  color: var(--gob-text);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'Noto Sans', sans-serif;
+}
+
+.filter-chip:hover { border-color: var(--gob-guinda); }
+
+.filter-chip.active {
+  background: var(--gob-guinda);
+  color: white;
+  border-color: var(--gob-guinda);
+  font-weight: 500;
+}
+
+/* ============ SECTION VISIBILITY ============ */
+.section-panel { display: none; }
+.section-panel.active { display: block; animation: fadeIn 0.3s ease; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============ CHARTS GRID ============ */
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.chart-canvas-wrap {
+  position: relative;
+  height: 320px;
+}
+
+.chart-canvas-wrap.tall { height: 480px; }
+
+.panel.wide { grid-column: 1 / -1; }
+
+/* ============ MODAL ============ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(26, 26, 26, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: fadeIn 0.2s ease;
+}
+
+.modal-overlay.active { display: flex; }
+
+.modal {
+  background: var(--gob-card);
+  border-radius: 8px;
+  max-width: 760px;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  position: relative;
+  border-top: 4px solid var(--gob-guinda);
+}
+
+.modal-header {
+  padding: 28px 32px 20px;
+  border-bottom: 1px solid var(--gob-border);
+}
+
+.modal-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  background: var(--gob-bg-soft);
+  border: 1px solid var(--gob-border);
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--gob-muted);
+}
+
+.modal-close:hover { background: var(--gob-border); }
+
+.modal-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gob-guinda);
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.modal h2 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--gob-text);
+  word-break: break-all;
+  padding-right: 50px;
+  margin-bottom: 12px;
+}
+
+.modal-object {
+  font-size: 13px;
+  color: var(--gob-muted);
+  line-height: 1.6;
+  background: var(--gob-bg-soft);
+  padding: 14px 16px;
+  border-radius: 6px;
+  border-left: 3px solid var(--gob-guinda);
+}
+
+.modal-body { padding: 24px 32px 32px; }
+
+.modal-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.modal-stat {
+  background: var(--gob-bg-soft);
+  padding: 14px 16px;
+  border-radius: 6px;
+}
+
+.modal-stat-label {
+  font-size: 11px;
+  color: var(--gob-muted);
+  margin-bottom: 4px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.modal-stat-value {
+  font-family: 'Noto Serif', serif;
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.modal-stat-value.paid { color: var(--status-paid); }
+.modal-stat-value.pending { color: var(--status-pending); }
+
+.modal h4 {
+  font-family: 'Noto Serif', serif;
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  margin-top: 12px;
+}
+
+.estim-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.estim-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--gob-bg-soft);
+  border-radius: 6px;
+  font-size: 13px;
+  align-items: center;
+  border-left: 3px solid var(--gob-border);
+}
+
+.estim-item.paid { border-left-color: var(--status-paid); }
+.estim-item.pending { border-left-color: var(--status-pending); }
+.estim-item.rejected { border-left-color: var(--status-rejected); }
+
+.estim-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  width: 28px;
+  height: 28px;
+  background: var(--gob-card);
+  border: 1px solid var(--gob-border);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+}
+
+.estim-label small {
+  display: block;
+  color: var(--gob-muted);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 2px;
+}
+
+.estim-status {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 600;
+  padding: 3px 7px;
+  border-radius: 3px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.s-paid { background: rgba(39,154,100,0.12); color: var(--status-paid); }
+.s-cxlc { background: rgba(70,120,200,0.12); color: #4678c8; }
+.s-aceptada { background: rgba(232,163,61,0.12); color: var(--status-pending); }
+.s-rechazada { background: rgba(196,72,83,0.12); color: var(--status-rejected); }
+
+.estim-amt {
+  font-family: 'Noto Serif', serif;
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ============ ACTION BAR ============ */
+.action-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  background: var(--gob-card);
+  border: 1px solid var(--gob-border);
+  color: var(--gob-text);
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'Noto Sans', sans-serif;
+}
+
+.btn:hover {
+  border-color: var(--gob-guinda);
+  color: var(--gob-guinda);
+}
+
+.btn.primary {
+  background: var(--gob-guinda);
+  color: white;
+  border-color: var(--gob-guinda);
+}
+
+.btn.primary:hover {
+  background: var(--gob-guinda-dark);
+  color: white;
+}
+
+/* ============ FOOTER ============ */
+footer {
+  background: var(--gob-dark);
+  color: white;
+  padding: 32px 0 24px;
+  margin-top: 60px;
+}
+
+.footer-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.footer-org {
+  font-family: 'Noto Serif', serif;
+  font-size: 16px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.footer-meta { font-size: 12px; opacity: 0.8; }
+
+footer .mono { color: var(--gob-gold-light); }
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 1024px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .charts-grid { grid-template-columns: 1fr; }
+  .legend-grid { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 36px; }
+}
+
+@media (max-width: 640px) {
+  .stats-grid { grid-template-columns: 1fr; }
+  .modal-stats { grid-template-columns: 1fr; }
+  main, .header-inner, .hero-inner, .tab-nav-inner { padding-left: 16px; padding-right: 16px; }
+  .stacked-row { grid-template-columns: 1fr; gap: 8px; }
+  .stacked-label { font-size: 22px; }
+  .hero { padding: 32px 0; }
+  .hero h1 { font-size: 28px; }
+  .panel { padding: 18px; }
+  .institutional-header { padding: 16px 0; }
+  .logo-mark { width: 48px; height: 48px; font-size: 18px; }
+  .estim-item { grid-template-columns: auto 1fr; gap: 8px; }
+  .estim-status, .estim-amt { grid-column: span 1; }
+}
+
+@media print {
+  .tab-nav, .filter-bar, .action-bar, .modal-overlay, footer .footer-inner > div:last-child { display: none; }
+  .section-panel { display: block !important; page-break-after: always; }
+  body { background: white; }
+}
+</style>
+</head>
+<body>
+
+<!-- Banner gob.mx style -->
+<div class="gob-banner">
+  <div class="gob-banner-inner">
+    <span>Gobierno de México · ATTRAPI</span>
+    <span class="mono" id="current-date"></span>
+  </div>
+</div>
+
+<!-- Header institucional -->
+<header class="institutional-header">
+  <div class="header-inner">
+    <div class="logo-block">
+      <div class="logo-mark">A</div>
+      <div class="logo-text">
+        <div class="org">ATTRAPI</div>
+        <div class="sub">Agencia de Transformación Regulatoria del Transporte Ferroviario y Portuario</div>
+      </div>
+    </div>
+    <div class="header-spacer"></div>
+    <div class="header-meta">
+      <strong>Dirección de Procesos Administrativos de Construcción</strong>
+      Jefatura de Departamento de Procedimientos de Construcción
+    </div>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Bitácora Electrónica · Seguimiento a Obra Pública</div>
+    <h1>Estado de <em>Estimaciones</em></h1>
+    <p>Bitácora Electrónica y Seguimiento a Obra Pública es el proceso mediante el cual se registran, revisan, validan y atienden los eventos diarios de una obra o contrato dentro del sistema, para dejar constancia oficial de la ejecución de los trabajos.</p>
+  </div>
+</section>
+
+<!-- Tabs -->
+<nav class="tab-nav">
+  <div class="tab-nav-inner">
+    <button class="tab-btn active" data-tab="resumen">Resumen</button>
+    <button class="tab-btn" data-tab="qi">Querétaro · Irapuato <span class="tab-num">8</span></button>
+    <button class="tab-btn" data-tab="snl">Saltillo · Nuevo Laredo <span class="tab-num">13</span></button>
+    <button class="tab-btn" data-tab="detalle">Detalle por contrato</button>
+    <button class="tab-btn" data-tab="graficas">Gráficas</button>
+  </div>
+</nav>
+
+<main>
+  <!-- ============ RESUMEN ============ -->
+  <section class="section-panel active" id="panel-resumen">
+    <h2 class="section-title">Resumen <em>general</em></h2>
+    <p class="section-sub">Visión consolidada de los contratos de construcción y supervisión de los corredores ferroviarios Querétaro–Irapuato y Saltillo–Nuevo Laredo, con detalle del avance financiero y estado de las estimaciones registradas en la bitácora.</p>
+
+    <!-- Stats principales -->
+    <div class="stats-grid">
+      <div class="stat-card accent">
+        <div class="stat-label">Monto total estimado</div>
+        <div class="stat-value" id="rs-total">$0</div>
+        <div class="stat-meta" id="rs-total-meta">— contratos</div>
+      </div>
+      <div class="stat-card qi">
+        <div class="stat-label">Querétaro · Irapuato</div>
+        <div class="stat-value" id="rs-qi">$0</div>
+        <div class="stat-meta" id="rs-qi-meta">— contratos · —%</div>
+      </div>
+      <div class="stat-card snl">
+        <div class="stat-label">Saltillo · Nuevo Laredo</div>
+        <div class="stat-value" id="rs-snl">$0</div>
+        <div class="stat-meta" id="rs-snl-meta">— contratos · —%</div>
+      </div>
+      <div class="stat-card neutral">
+        <div class="stat-label">Estimaciones registradas</div>
+        <div class="stat-value" id="rs-estim">0</div>
+        <div class="stat-meta" id="rs-estim-meta">— pagadas · — pendientes</div>
+      </div>
+    </div>
+
+    <!-- Replica del gráfico original con porcentajes -->
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h3>Composición porcentual por proyecto</h3>
+          <p class="panel-sub">Cada segmento muestra su participación porcentual del total estimado del proyecto. Los segmentos pequeños incluyen su porcentaje en la leyenda al pie.</p>
+        </div>
+      </div>
+
+      <div class="stacked-section">
+        <div class="stacked-row">
+          <div class="stacked-label">QI</div>
+          <div class="stacked-bar-wrap">
+            <div class="stacked-total" id="qi-bar-total">$0</div>
+            <div class="stacked-bar" id="qi-bar"></div>
+            <div class="stacked-axis">
+              <span>0%</span><span>20%</span><span>40%</span><span>60%</span><span>80%</span><span>100%</span>
+            </div>
+          </div>
+        </div>
+        <div class="legend-grid" id="qi-legend"></div>
+      </div>
+
+      <div class="stacked-section" style="margin-top: 36px;">
+        <div class="stacked-row">
+          <div class="stacked-label">S-NL</div>
+          <div class="stacked-bar-wrap">
+            <div class="stacked-total" id="snl-bar-total">$0</div>
+            <div class="stacked-bar" id="snl-bar"></div>
+            <div class="stacked-axis">
+              <span>0%</span><span>20%</span><span>40%</span><span>60%</span><span>80%</span><span>100%</span>
+            </div>
+          </div>
+        </div>
+        <div class="legend-grid" id="snl-legend"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ QI ============ -->
+  <section class="section-panel" id="panel-qi">
+    <h2 class="section-title">Tren de Pasajeros <em>Querétaro · Irapuato</em></h2>
+    <p class="section-sub">Detalle de los contratos de construcción y supervisión del corredor ferroviario Q-I, con el porcentaje de participación de cada uno respecto del total del proyecto.</p>
+
+    <div class="stats-grid">
+      <div class="stat-card qi">
+        <div class="stat-label">Total estimado QI</div>
+        <div class="stat-value" id="qi-stat-total">$0</div>
+        <div class="stat-meta">Pendiente de pago</div>
+      </div>
+      <div class="stat-card accent">
+        <div class="stat-label">Contrato más representativo</div>
+        <div class="stat-value" id="qi-stat-top" style="font-size:18px;">—</div>
+        <div class="stat-meta" id="qi-stat-top-meta">—</div>
+      </div>
+      <div class="stat-card neutral">
+        <div class="stat-label">Pagado / Pendiente</div>
+        <div class="stat-value" id="qi-stat-pp" style="font-size:18px;">—</div>
+        <div class="stat-meta" id="qi-stat-pp-meta">—</div>
+      </div>
+      <div class="stat-card neutral">
+        <div class="stat-label">Estimaciones</div>
+        <div class="stat-value" id="qi-stat-est">0</div>
+        <div class="stat-meta">registradas</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h3>Detalle por contrato · QI</h3>
+          <p class="panel-sub">Cada fila incluye el monto y porcentaje de participación. Click en cualquier fila para ver el desglose de estimaciones.</p>
+        </div>
+      </div>
+      <div class="data-table-wrap">
+        <table class="data-table" id="qi-table">
+          <thead>
+            <tr>
+              <th>Contrato</th>
+              <th>Tramo</th>
+              <th>Tipo</th>
+              <th class="num">Monto estimado</th>
+              <th class="num">% del proyecto</th>
+              <th>Avance</th>
+              <th class="num">Estim.</th>
+            </tr>
+          </thead>
+          <tbody id="qi-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ S-NL ============ -->
+  <section class="section-panel" id="panel-snl">
+    <h2 class="section-title">Tren de Pasajeros <em>Saltillo · Nuevo Laredo</em></h2>
+    <p class="section-sub">Detalle de los contratos de construcción y supervisión del corredor ferroviario S-NL, con el porcentaje de participación de cada uno respecto del total del proyecto.</p>
+
+    <div class="stats-grid">
+      <div class="stat-card snl">
+        <div class="stat-label">Total estimado S-NL</div>
+        <div class="stat-value" id="snl-stat-total">$0</div>
+        <div class="stat-meta">Pendiente de pago</div>
+      </div>
+      <div class="stat-card accent">
+        <div class="stat-label">Contrato más representativo</div>
+        <div class="stat-value" id="snl-stat-top" style="font-size:18px;">—</div>
+        <div class="stat-meta" id="snl-stat-top-meta">—</div>
+      </div>
+      <div class="stat-card neutral">
+        <div class="stat-label">Pagado / Pendiente</div>
+        <div class="stat-value" id="snl-stat-pp" style="font-size:18px;">—</div>
+        <div class="stat-meta" id="snl-stat-pp-meta">—</div>
+      </div>
+      <div class="stat-card neutral">
+        <div class="stat-label">Estimaciones</div>
+        <div class="stat-value" id="snl-stat-est">0</div>
+        <div class="stat-meta">registradas</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h3>Detalle por contrato · S-NL</h3>
+          <p class="panel-sub">Cada fila incluye el monto y porcentaje de participación. Click en cualquier fila para ver el desglose de estimaciones.</p>
+        </div>
+      </div>
+      <div class="data-table-wrap">
+        <table class="data-table" id="snl-table">
+          <thead>
+            <tr>
+              <th>Contrato</th>
+              <th>Tramo</th>
+              <th>Tipo</th>
+              <th class="num">Monto estimado</th>
+              <th class="num">% del proyecto</th>
+              <th>Avance</th>
+              <th class="num">Estim.</th>
+            </tr>
+          </thead>
+          <tbody id="snl-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DETALLE TODOS ============ -->
+  <section class="section-panel" id="panel-detalle">
+    <h2 class="section-title">Detalle <em>completo</em></h2>
+    <p class="section-sub">Inventario completo de todos los contratos en ambos corredores con porcentaje sobre el monto consolidado.</p>
+
+    <div class="filter-bar">
+      <span class="filter-label">Proyecto:</span>
+      <button class="filter-chip active" data-filter="proy" data-value="all">Todos</button>
+      <button class="filter-chip" data-filter="proy" data-value="QI">Q-I</button>
+      <button class="filter-chip" data-filter="proy" data-value="SN">S-NL</button>
+
+      <span class="filter-label" style="margin-left:14px;">Tipo:</span>
+      <button class="filter-chip active" data-filter="tipo" data-value="all">Todos</button>
+      <button class="filter-chip" data-filter="tipo" data-value="OP">Construcción (OP)</button>
+      <button class="filter-chip" data-filter="tipo" data-value="SOP">Supervisión (SOP)</button>
+
+      <span class="filter-label" style="margin-left:14px;">Estado:</span>
+      <button class="filter-chip active" data-filter="estado" data-value="all">Todos</button>
+      <button class="filter-chip" data-filter="estado" data-value="active">Con monto</button>
+      <button class="filter-chip" data-filter="estado" data-value="zero">Sin estimación</button>
+
+      <div style="flex:1;"></div>
+      <button class="btn" onclick="exportData()">↓ CSV</button>
+    </div>
+
+    <div class="panel" style="padding:0;overflow:hidden;">
+      <div class="data-table-wrap" style="border:none;border-radius:0;">
+        <table class="data-table" id="full-table">
+          <thead>
+            <tr>
+              <th data-sort="proy">Proyecto</th>
+              <th data-sort="tramo">Tramo</th>
+              <th data-sort="id">Contrato</th>
+              <th data-sort="tipo">Tipo</th>
+              <th class="num" data-sort="monto">Monto estimado</th>
+              <th class="num" data-sort="pctProy">% Proyecto</th>
+              <th class="num" data-sort="pctGlobal">% Global</th>
+              <th>Avance</th>
+            </tr>
+          </thead>
+          <tbody id="full-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GRÁFICAS ============ -->
+  <section class="section-panel" id="panel-graficas">
+    <h2 class="section-title">Gráficas <em>analíticas</em></h2>
+    <p class="section-sub">Análisis visual del comportamiento de las estimaciones por proyecto y estado de pago.</p>
+
+    <div class="charts-grid">
+      <div class="panel">
+        <h3>Distribución por proyecto</h3>
+        <p class="panel-sub" style="margin-bottom:16px;">Comparativa del monto estimado total entre corredores</p>
+        <div class="chart-canvas-wrap"><canvas id="chart-proyectos"></canvas></div>
+      </div>
+
+      <div class="panel">
+        <h3>Pagado vs. pendiente</h3>
+        <p class="panel-sub" style="margin-bottom:16px;">Estado financiero global de las estimaciones</p>
+        <div class="chart-canvas-wrap"><canvas id="chart-pago"></canvas></div>
+      </div>
+
+      <div class="panel wide">
+        <h3>Monto estimado por contrato (escala logarítmica)</h3>
+        <p class="panel-sub" style="margin-bottom:16px;">Visualización comparativa donde todos los contratos son visibles, sin importar su magnitud</p>
+        <div class="chart-canvas-wrap tall"><canvas id="chart-contratos"></canvas></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div id="modal-header-content"></div>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-org">ATTRAPI · Estimaciones</div>
+      <div class="footer-meta">Dirección de Procesos Administrativos de Construcción · Jefatura de Departamento de Procedimientos de Construcción</div>
+    </div>
+    <div class="footer-meta">
+      Fuente: <span class="mono">Seg_Estimaciones_UC_2026.xlsx</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ============ DATOS ============
+const COLORS_QI = {
+  'ARTF/026-OP/2025': '#5b4540',
+  'ARTF/018-SOP/2025': '#6b6b73',
+  'ARTF/061-OP/2025': '#2d2e44',
+  'ARTF/059-SOP/2025': '#4a6b3e',
+  'ATTRAPI/013-OP/2026': '#b5b5b0',
+  'ARTF/072-SOP/2025': '#c9a961',
+  'ATTRAPI/018-OP/2026': '#c44853',
+  'ATTRAPI/014-SOP/2026': '#2d6b6b'
+};
+
+const COLORS_SNL = {
+  'ARTF/058-OP/2025': '#cce6ed',
+  'ARTF/021-SOP/2025': '#c5cdb8',
+  'ATTRAPI-024-OP-2026': '#9ba3c4',
+  'ATTRAPI/015-SOP/2026': '#8a8a8a',
+  'ATTRAPI/SA/003/2026': '#2d6b6b',
+  'ATTRAPI/033-SOP/2026': '#8a9bab',
+  'ARTF/086-OP/2025': '#4a5a8a',
+  'ARTF/070-SOP/2025': '#c48a9b',
+  'ARTF/027-OP/2025': '#4a5e3a',
+  'ARTF/017-SOP/2025': '#c9b58a',
+  'ARTF/060-OP/2025': '#2d2e44',
+  'ARTF/055-SOP/2025': '#2d6b73',
+  'ATTRAPI/006-SOP/2026': '#6b7a3e'
+};
+
+const contracts = [
+  // QI
+  { id: 'ARTF/026-OP/2025', proy: 'QI', tramo: 'T 01', tipo: 'OP', objeto: 'Construcción y diseño de 30.70 km del Tramo I ferroviario del Tren de Pasajeros Querétaro-Irapuato, tramo: Apaseo el Grande Zona Industrial – Querétaro Zona Industrial, subtramo del KM 5+600 al KM 36+300. Incluye la construcción de viaductos.', montoContractual: 7632155331.36, montoEstimado: 157910277.47, montoPagado: 0, montoPendiente: 157910277.47, color: COLORS_QI['ARTF/026-OP/2025'], estimaciones: [{ num: 6, concepto: 'ORDINARIA', monto: 50256733.19, status: '1.1 ACEPTADA PEF', mes: 'ENERO' },{ num: 7, concepto: 'ORDINARIA', monto: 107653544.28, status: '1.1 ACEPTADA PEF', mes: 'ENERO' }] },
+  { id: 'ARTF/018-SOP/2025', proy: 'QI', tramo: 'T 01', tipo: 'SOP', objeto: 'Supervisión, control y seguimiento para la construcción de 30.70 km del Tramo I ferroviario del Tren de Pasajeros Querétaro-Irapuato.', montoContractual: 199999490.81, montoEstimado: 5882540.48, montoPagado: 16897673.82, montoPendiente: 5882540.48, color: COLORS_QI['ARTF/018-SOP/2025'], estimaciones: [{ num: 6, concepto: 'ORDINARIA', monto: 8828749.24, status: '1.3 CxLC PEF', mes: 'ENERO' },{ num: 7, concepto: 'ORDINARIA', monto: 8068924.59, status: '1.3 CxLC PEF', mes: 'ENERO' },{ num: 5, concepto: 'ORDINARIA', monto: 5882540.48, status: '1.1 ACEPTADA PEF', mes: 'ENERO' }] },
+  { id: 'ARTF/061-OP/2025', proy: 'QI', tramo: 'T 02', tipo: 'OP', objeto: 'Construcción y diseño de 70.70 km del Tramo II ferroviario del Tren de Pasajeros Querétaro - Irapuato, subtramo del KM. 36+300 al 107+000, incluye la construcción de viaductos.', montoContractual: 20203927477.00, montoEstimado: 333801055.41, montoPagado: 0, montoPendiente: 333801055.41, color: COLORS_QI['ARTF/061-OP/2025'], estimaciones: [{ num: 5, concepto: 'ORDINARIA', monto: 23500658.75, status: '1.1 ACEPTADA PEF', mes: 'ENERO' },{ num: 3, concepto: 'ORDINARIA', monto: 310300396.66, status: '1.1 ACEPTADA PEF', mes: 'ENERO' }] },
+  { id: 'ARTF/059-SOP/2025', proy: 'QI', tramo: 'T 02', tipo: 'SOP', objeto: 'Supervisión, control y seguimiento de la construcción y diseño de 70.70 km del Tramo II ferroviario del Tren de Pasajeros Querétaro - Irapuato.', montoContractual: 304715553.44, montoEstimado: 6825308.70, montoPagado: 19136133.64, montoPendiente: 6825308.70, color: COLORS_QI['ARTF/059-SOP/2025'], estimaciones: [{ num: 4, concepto: 'ORDINARIA', monto: 7634366.15, status: '1.4 PAGO SIAFF PEF', mes: 'ABRIL' },{ num: 5, concepto: 'ORDINARIA', monto: 11501767.49, status: '1.3 CxLC PEF', mes: 'ENERO' },{ num: 3, concepto: 'ORDINARIA', monto: 6825308.70, status: '1.1 ACEPTADA PEF', mes: 'ENERO' }] },
+  { id: 'ATTRAPI/013-OP/2026', proy: 'QI', tramo: 'T 03', tipo: 'OP', objeto: 'Construcción y diseño de 1.2 km del Tramo III ferroviario del Tren de Pasajeros Querétaro-Irapuato del KM 107+000 al KM 108+200, incluye estaciones ubicadas en Apaseo el Grande, Celaya, Cortázar, Salamanca e Irapuato.', montoContractual: 3411823240.22, montoEstimado: 157226010.16, montoPagado: 0, montoPendiente: 157226010.16, color: COLORS_QI['ATTRAPI/013-OP/2026'], estimaciones: [{ num: 0, concepto: 'ANTICIPO', monto: 157226010.16, status: '1.1 ACEPTADA PEF', mes: 'ENERO' }] },
+  { id: 'ARTF/072-SOP/2025', proy: 'QI', tramo: 'T 03', tipo: 'SOP', objeto: 'Supervisión, control y seguimiento de la construcción y diseño de 1.2 km del Tramo III ferroviario del Tren de Pasajeros Querétaro-Irapuato.', montoContractual: 228724566.59, montoEstimado: 2952146.61, montoPagado: 3692534.52, montoPendiente: 2952146.61, color: COLORS_QI['ARTF/072-SOP/2025'], estimaciones: [{ num: 4, concepto: 'ORDINARIA', monto: 2080189.07, status: '1.4 PAGO SIAFF PEF', mes: 'ABRIL' },{ num: 3, concepto: 'ORDINARIA', monto: 1612345.45, status: '1.4 PAGO SIAFF PEF', mes: 'ABRIL' },{ num: 2, concepto: 'ORDINARIA', monto: 2952146.61, status: '1.1 ACEPTADA PEF', mes: 'ENERO' }] },
+  { id: 'ATTRAPI/018-OP/2026', proy: 'QI', tramo: 'T 04', tipo: 'OP', objeto: 'Construcción y diseño de cuatro edificios auxiliares correspondientes a zonas de repostaje, talleres y cocheras, y base de mantenimiento, ubicados en el tramo del Tren de Pasajeros Querétaro – Irapuato.', montoContractual: 3279563180.03, montoEstimado: 5882540.48, montoPagado: 16897673.82, montoPendiente: 5882540.48, color: COLORS_QI['ATTRAPI/018-OP/2026'], estimaciones: [{ num: 6, concepto: 'ORDINARIA', monto: 8828749.24, status: '1.3 CxLC PEF', mes: 'ENERO' }] },
+  { id: 'ATTRAPI/014-SOP/2026', proy: 'QI', tramo: 'T 04', tipo: 'SOP', objeto: 'Supervisión, control y seguimiento de la construcción y diseño de cuatro edificios auxiliares.', montoContractual: 230027943.28, montoEstimado: 0, montoPagado: 327068.01, montoPendiente: 0, color: COLORS_QI['ATTRAPI/014-SOP/2026'], estimaciones: [{ num: 1, concepto: 'ORDINARIA', monto: 327068.01, status: '1.4 PAGO SIAFF PEF', mes: 'ABRIL' }] },
+
+  // S-NL
+  { id: 'ARTF/058-OP/2025', proy: 'SN', tramo: 'T 01', tipo: 'OP', objeto: 'Construcción y diseño de 111 km del Tren de Pasajeros Saltillo – Nuevo Laredo, segmentos 13 y 14, Saltillo – Santa Catarina.', montoContractual: 31843777595.82, montoEstimado: 177563.00, montoPagado: 0, montoPendiente: 177563.00, color: COLORS_SNL['ARTF/058-OP/2025'], estimaciones: [{ num: 3, concepto: 'ORDINARIA', monto: 147594.99, status: '1.1 ACEPTADA PEF', mes: 'ENERO' },{ num: 2, concepto: 'ORDINARIA', monto: 29968.00, status: '1.1 ACEPTADA PEF', mes: 'ENERO' }] },
+  { id: 'ARTF/021-SOP/2025', proy: 'SN', tramo: 'T 01', tipo: 'SOP', objeto: 'Supervisión, control y seguimiento para la construcción y diseño de 111 km del Tren de Pasajeros Saltillo – Nuevo Laredo.', montoContractual: 265888932.10, montoEstimado: 12564882.50, montoPagado: 8699470.66, montoPendiente: 12564882.50, color: COLORS_SNL['ARTF/021-SOP/2025'], estimaciones: [{ num: 7, concepto: 'ORDINARIA', monto: 7763416.09, status: '1.1 ACEPTADA PEF', mes: 'ENERO' },{ num: 0, concepto: 'ANTICIPO', monto: 8699470.66, status: '1.4 PAGO SIAFF PEF', mes: 'ABRIL' },{ num: 5, concepto: 'ORDINARIA', monto: 4801466.41, status: '1.1 ACEPTADA PEF', mes: 'ENERO' }] },
+  { id: 'ATTRAPI-024-OP-2026', proy: 'SN', tramo: 'T 02', tipo: 'OP', objeto: 'Construcción y diseño de 8.854 km del Tren de Pasajeros Saltillo – Nuevo Laredo, segmento 15 "A1", Zona Metropolitana de Monterrey.', montoContractual: 7850161115.44, montoEstimado: 1357619.12, montoPagado: 0, montoPendiente: 1357619.12, color: COLORS_SNL['ATTRAPI-024-OP-2026'], estimaciones: [{ num: 4, concepto: 'ORDINARIA', monto: 1357619.12, status: '1.1 ACEPTADA PEF', mes: 'ENERO' }] },
+  { id: 'ATTRAPI/015-SOP/2026', proy: 'SN', tramo: 'T 02', tipo: 'SOP', objeto: 'Supervisión, control y seguimiento para la construcción y diseño de 8.854 km del Tren de Pasajeros Saltillo – Nuevo Laredo.', montoContractual: 187414909.96, montoEstimado: 0, montoPagado: 0, montoPendiente: 0, color: COLORS_SNL['ATTRAPI/015-SOP/2026'], estimaciones: [] },
+  { id: 'ATTRAPI/SA/003/2026', proy: 'SN', tramo: 'T 03', tipo: 'OP', objeto: 'Construcción y diseño de 9.204 km del Tren de Pasajeros Saltillo – Nuevo Laredo, segmento 15 "A2".', montoContractual: 0, montoEstimado: 0, montoPagado: 0, montoPendiente: 0, color: COLORS_SNL['ATTRAPI/SA/003/2026'], estimaciones: [], sinDatos: true },
+  { id: 'ATTRAPI/033-SOP/2026', proy: 'SN', tramo: 'T 03', tipo: 'SOP', objeto: 'Supervisión, control y seguimiento para la construcción y diseño de 9.204 km del Tren de Pasajeros Saltillo – Nuevo Laredo.', montoContractual: 0, montoEstimado: 0, montoPagado: 0, montoPendiente: 0, color: COLORS_SNL['ATTRAPI/033-SOP/2026'], estimaciones: [], sinDatos: true },
+  { id: 'ARTF/086-OP/2025', proy: 'SN', tramo: 'T 04', tipo: 'OP', objeto: 'Construcción y diseño de 30.75 km del Tren de Pasajeros Saltillo – Nuevo Laredo, segmento 15 "B".', montoContractual: 12934995915.39, montoEstimado: 0, montoPagado: 0, montoPendiente: 0, color: COLORS_SNL['ARTF/086-OP/2025'], estimaciones: [{ num: 0, concepto: 'ANTICIPO', monto: 1006709529.14, status: '1.4 PAGO SIAFF PEF', mes: 'FEBRERO' }] },
+  { id: 'ARTF/070-SOP/2025', proy: 'SN', tramo: 'T 04', tipo: 'SOP', objeto: 'Supervisión, control y seguimiento para la construcción y diseño de 30.75 km del Tren de Pasajeros Saltillo – Nuevo Laredo, segmento 15 "B".', montoContractual: 241275835.11, montoEstimado: 371591.00, montoPagado: 2807241.74, montoPendiente: 371591.00, color: COLORS_SNL['ARTF/070-SOP/2025'], estimaciones: [{ num: 2, concepto: 'ORDINARIA', monto: 2807241.74, status: '1.4 PAGO SIAFF PEF', mes: 'ABRIL' },{ num: 1, concepto: 'ORDINARIA', monto: 246344.59, status: '1.5 RECHAZADA PEF', mes: 'ENERO' }] },
+  { id: 'ARTF/027-OP/2025', proy: 'SN', tramo: 'T 05', tipo: 'OP', objeto: 'Construcción y diseño de 100.05 km del Tren de Pasajeros Saltillo – Nuevo Laredo, segmentos 16 y 17 Unión San Javier – Arroyo El Sauz.', montoContractual: 14676424791.50, montoEstimado: 246639847.38, montoPagado: 0, montoPendiente: 246639847.38, color: COLORS_SNL['ARTF/027-OP/2025'], estimaciones: [{ num: 5, concepto: 'ORDINARIA', monto: 246639847.38, status: '1.1 ACEPTADA PEF', mes: 'ENERO' }] },
+  { id: 'ARTF/017-SOP/2025', proy: 'SN', tramo: 'T 05', tipo: 'SOP', objeto: 'Supervisión, control y seguimiento para la construcción y diseño de 100.05 km del Tren de Pasajeros Saltillo – Nuevo Laredo, segmentos 16 y 17.', montoContractual: 301595205.43, montoEstimado: 8282075.39, montoPagado: 0, montoPendiente: 8282075.39, color: COLORS_SNL['ARTF/017-SOP/2025'], estimaciones: [{ num: 5, concepto: 'ORDINARIA', monto: 8282075.39, status: '1.1 ACEPTADA PEF', mes: 'ENERO' }] },
+  { id: 'ARTF/060-OP/2025', proy: 'SN', tramo: 'T 06', tipo: 'OP', objeto: 'Construcción y diseño de 136.48 km del Tren de Pasajeros Saltillo – Nuevo Laredo, segmentos 18, 19 y 20, Arroyo El Sauz – Nuevo Laredo.', montoContractual: 12669670550.55, montoEstimado: 105913839.86, montoPagado: 0, montoPendiente: 105913839.86, color: COLORS_SNL['ARTF/060-OP/2025'], estimaciones: [{ num: 3, concepto: 'ORDINARIA', monto: 105913839.86, status: '1.1 ACEPTADA PEF', mes: 'ENERO' }] },
+  { id: 'ARTF/055-SOP/2025', proy: 'SN', tramo: 'T 07', tipo: 'SOP', objeto: 'Supervisión, control y seguimiento para la construcción y diseño de 136.28 km del Tren de Pasajeros Saltillo – Nuevo Laredo, segmentos 18, 19 y 20.', montoContractual: 260626475.26, montoEstimado: 3412802.85, montoPagado: 0, montoPendiente: 3412802.85, color: COLORS_SNL['ARTF/055-SOP/2025'], estimaciones: [{ num: 4, concepto: 'ORDINARIA', monto: 3412802.85, status: '1.1 ACEPTADA PEF', mes: 'ENERO' }] },
+  { id: 'ATTRAPI/006-SOP/2026', proy: 'SN', tramo: 'T 07', tipo: 'SOP', objeto: 'Supervisión, control y seguimiento de la construcción y diseño de las estaciones ferroviarias Derramadero, Saltillo, Ramos Arizpe y García.', montoContractual: 120296143.09, montoEstimado: 0, montoPagado: 0, montoPendiente: 0, color: COLORS_SNL['ATTRAPI/006-SOP/2026'], estimaciones: [] },
+];
+
+// Helpers
+const fmt = (n) => {
+  if (!n || n === 0) return '$0';
+  return '$' + n.toLocaleString('es-MX', { maximumFractionDigits: 2 });
+};
+const fmtShort = (n) => {
+  if (!n || n === 0) return '$0';
+  if (n >= 1e9) return '$' + (n/1e9).toFixed(2) + ' B';
+  if (n >= 1e6) return '$' + (n/1e6).toFixed(1) + ' M';
+  if (n >= 1e3) return '$' + (n/1e3).toFixed(0) + ' k';
+  return '$' + n.toFixed(0);
+};
+const fmtPct = (n, dec=2) => n.toFixed(dec) + '%';
+
+// Calcular totales
+const qiList = contracts.filter(c => c.proy === 'QI');
+const snlList = contracts.filter(c => c.proy === 'SN');
+const qiTotal = qiList.reduce((s,c) => s + c.montoEstimado, 0);
+const snlTotal = snlList.reduce((s,c) => s + c.montoEstimado, 0);
+const grandTotal = qiTotal + snlTotal;
+
+// State
+let activeTab = 'resumen';
+let filterProy = 'all', filterTipo = 'all', filterEstado = 'all';
+let sortKey = 'monto', sortAsc = false;
+let chartProyectos, chartPago, chartContratos;
+
+// Date
+document.getElementById('current-date').textContent = new Date().toLocaleDateString('es-MX', { day:'2-digit', month:'long', year:'numeric' });
+
+// ============ STACKED BAR ============
+function getTextColor(hex) {
+  const r = parseInt(hex.substr(1,2), 16);
+  const g = parseInt(hex.substr(3,2), 16);
+  const b = parseInt(hex.substr(5,2), 16);
+  const luminance = (0.299*r + 0.587*g + 0.114*b) / 255;
+  return luminance > 0.6 ? 'light' : 'dark';
+}
+
+function renderStackedBar(barId, totalId, list, total) {
+  const bar = document.getElementById(barId);
+  const totalEl = document.getElementById(totalId);
+  const visible = list.filter(c => c.montoEstimado > 0);
+
+  totalEl.textContent = fmt(total);
+
+  bar.innerHTML = visible.map(c => {
+    const pct = (c.montoEstimado / total) * 100;
+    const showLabel = pct >= 4;
+    const textCls = getTextColor(c.color);
+    return `
+      <div class="stacked-segment ${textCls}" style="width: ${pct}%; background: ${c.color};"
+           onclick="openModal('${c.id}')"
+           title="${c.id} · ${fmt(c.montoEstimado)} · ${pct.toFixed(2)}%">
+        ${showLabel ? `<span class="seg-pct">${pct.toFixed(1)}%</span>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function renderLegend(legendId, list, total) {
+  const el = document.getElementById(legendId);
+  el.innerHTML = list.map(c => {
+    const pct = total > 0 ? (c.montoEstimado / total) * 100 : 0;
+    const isZero = c.montoEstimado === 0;
+    return `
+      <div class="legend-item" onclick="openModal('${c.id}')">
+        <div class="legend-swatch" style="background: ${c.color};"></div>
+        <div class="legend-id">${c.id}<small>${c.proy === 'QI' ? 'Q-I' : 'S-N'} ${c.tramo}</small></div>
+        <div class="legend-amount">${isZero ? '$—' : fmt(c.montoEstimado)}</div>
+        <div class="legend-pct ${isZero ? 'zero' : ''}">${isZero ? '—' : fmtPct(pct, 2)}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ============ STATS ============
+function renderStats() {
+  // Resumen
+  document.getElementById('rs-total').textContent = fmtShort(grandTotal);
+  document.getElementById('rs-total-meta').textContent = `${contracts.length} contratos · ${fmt(grandTotal)}`;
+  document.getElementById('rs-qi').textContent = fmtShort(qiTotal);
+  document.getElementById('rs-qi-meta').textContent = `${qiList.length} contratos · ${fmtPct(qiTotal/grandTotal*100, 1)} del total`;
+  document.getElementById('rs-snl').textContent = fmtShort(snlTotal);
+  document.getElementById('rs-snl-meta').textContent = `${snlList.length} contratos · ${fmtPct(snlTotal/grandTotal*100, 1)} del total`;
+
+  const totalEstim = contracts.reduce((s,c) => s + c.estimaciones.length, 0);
+  const totalPag = contracts.reduce((s,c) => s + c.montoPagado, 0);
+  const totalPend = contracts.reduce((s,c) => s + c.montoPendiente, 0);
+  document.getElementById('rs-estim').textContent = totalEstim;
+  document.getElementById('rs-estim-meta').textContent = `${fmtShort(totalPag)} pagado · ${fmtShort(totalPend)} pendiente`;
+
+  // QI specific
+  const qiTop = [...qiList].sort((a,b) => b.montoEstimado - a.montoEstimado)[0];
+  const qiPag = qiList.reduce((s,c) => s + c.montoPagado, 0);
+  const qiPend = qiList.reduce((s,c) => s + c.montoPendiente, 0);
+  const qiEstim = qiList.reduce((s,c) => s + c.estimaciones.length, 0);
+  document.getElementById('qi-stat-total').textContent = fmtShort(qiTotal);
+  document.getElementById('qi-stat-top').textContent = qiTop.id;
+  document.getElementById('qi-stat-top-meta').textContent = `${fmtPct(qiTop.montoEstimado/qiTotal*100, 2)} del proyecto`;
+  document.getElementById('qi-stat-pp').textContent = `${fmtShort(qiPag)} / ${fmtShort(qiPend)}`;
+  document.getElementById('qi-stat-pp-meta').textContent = `${fmtPct(qiPag/(qiPag+qiPend)*100||0, 1)} pagado`;
+  document.getElementById('qi-stat-est').textContent = qiEstim;
+
+  // SNL specific
+  const snlTop = [...snlList].sort((a,b) => b.montoEstimado - a.montoEstimado)[0];
+  const snlPag = snlList.reduce((s,c) => s + c.montoPagado, 0);
+  const snlPend = snlList.reduce((s,c) => s + c.montoPendiente, 0);
+  const snlEstim = snlList.reduce((s,c) => s + c.estimaciones.length, 0);
+  document.getElementById('snl-stat-total').textContent = fmtShort(snlTotal);
+  document.getElementById('snl-stat-top').textContent = snlTop.id;
+  document.getElementById('snl-stat-top-meta').textContent = `${fmtPct(snlTop.montoEstimado/snlTotal*100, 2)} del proyecto`;
+  document.getElementById('snl-stat-pp').textContent = `${fmtShort(snlPag)} / ${fmtShort(snlPend)}`;
+  document.getElementById('snl-stat-pp-meta').textContent = `${fmtPct(snlPag/(snlPag+snlPend)*100||0, 1)} pagado`;
+  document.getElementById('snl-stat-est').textContent = snlEstim;
+}
+
+// ============ TABLES ============
+function renderProjectTable(tbodyId, list, total) {
+  const tbody = document.getElementById(tbodyId);
+  const sorted = [...list].sort((a,b) => b.montoEstimado - a.montoEstimado);
+  tbody.innerHTML = sorted.map(c => {
+    const pct = total > 0 ? (c.montoEstimado/total)*100 : 0;
+    const isZero = c.montoEstimado === 0;
+    const projColor = c.proy === 'QI' ? 'qi' : 'snl';
+    return `
+      <tr onclick="openModal('${c.id}')">
+        <td>
+          <span class="status-dot ${isZero ? 'dot-pending' : 'dot-active'}"></span>
+          <span class="contract-id">${c.id}</span>
+        </td>
+        <td class="tramo-cell">${c.tramo}</td>
+        <td><span class="tag tag-${c.tipo === 'OP' ? 'op' : 'sop'}">${c.tipo}</span></td>
+        <td class="amt ${isZero ? 'zero' : ''}">${fmt(c.montoEstimado)}</td>
+        <td class="pct-cell ${isZero ? 'zero' : ''}">${isZero ? '—' : fmtPct(pct, 3)}</td>
+        <td>
+          <div class="mini-bar-wrap">
+            <div class="mini-bar"><div class="mini-bar-fill ${projColor} ${isZero ? 'zero' : ''}" style="width: ${pct}%;"></div></div>
+          </div>
+        </td>
+        <td class="num">${c.estimaciones.length}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// Full table
+function renderFullTable() {
+  const tbody = document.getElementById('full-tbody');
+  let filtered = contracts.filter(c => {
+    if (filterProy !== 'all' && c.proy !== filterProy) return false;
+    if (filterTipo !== 'all' && c.tipo !== filterTipo) return false;
+    if (filterEstado === 'active' && c.montoEstimado === 0) return false;
+    if (filterEstado === 'zero' && c.montoEstimado > 0) return false;
+    return true;
+  });
+
+  filtered.sort((a,b) => {
+    let av, bv;
+    switch(sortKey) {
+      case 'proy': av=a.proy; bv=b.proy; break;
+      case 'tramo': av=a.tramo; bv=b.tramo; break;
+      case 'id': av=a.id; bv=b.id; break;
+      case 'tipo': av=a.tipo; bv=b.tipo; break;
+      case 'monto': av=a.montoEstimado; bv=b.montoEstimado; break;
+      case 'pctProy':
+        const ta = a.proy==='QI'?qiTotal:snlTotal, tb=b.proy==='QI'?qiTotal:snlTotal;
+        av = ta>0 ? a.montoEstimado/ta : 0;
+        bv = tb>0 ? b.montoEstimado/tb : 0;
+        break;
+      case 'pctGlobal': av=a.montoEstimado/grandTotal; bv=b.montoEstimado/grandTotal; break;
+      default: av=0; bv=0;
+    }
+    if (typeof av === 'string') return sortAsc ? av.localeCompare(bv) : bv.localeCompare(av);
+    return sortAsc ? av-bv : bv-av;
+  });
+
+  tbody.innerHTML = filtered.map(c => {
+    const projTotal = c.proy === 'QI' ? qiTotal : snlTotal;
+    const pctP = projTotal > 0 ? (c.montoEstimado/projTotal)*100 : 0;
+    const pctG = (c.montoEstimado/grandTotal)*100;
+    const isZero = c.montoEstimado === 0;
+    const projColor = c.proy === 'QI' ? 'qi' : 'snl';
+    return `
+      <tr onclick="openModal('${c.id}')">
+        <td><span class="tag tag-${c.proy === 'QI' ? 'qi' : 'snl'}">${c.proy === 'QI' ? 'Q-I' : 'S-NL'}</span></td>
+        <td class="tramo-cell">${c.tramo}</td>
+        <td><span class="contract-id">${c.id}</span></td>
+        <td><span class="tag tag-${c.tipo === 'OP' ? 'op' : 'sop'}">${c.tipo}</span></td>
+        <td class="amt ${isZero ? 'zero' : ''}">${fmt(c.montoEstimado)}</td>
+        <td class="pct-cell ${isZero ? 'zero' : ''}">${isZero ? '—' : fmtPct(pctP, 3)}</td>
+        <td class="pct-cell ${isZero ? 'zero' : ''}">${isZero ? '—' : fmtPct(pctG, 3)}</td>
+        <td>
+          <div class="mini-bar-wrap">
+            <div class="mini-bar"><div class="mini-bar-fill ${projColor} ${isZero ? 'zero' : ''}" style="width: ${pctP}%;"></div></div>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  document.querySelectorAll('#full-table th').forEach(th => {
+    th.classList.remove('sorted','asc');
+    if (th.dataset.sort === sortKey) {
+      th.classList.add('sorted');
+      if (sortAsc) th.classList.add('asc');
+    }
+  });
+}
+
+// ============ CHARTS ============
+function renderCharts() {
+  if (chartProyectos) chartProyectos.destroy();
+  if (chartPago) chartPago.destroy();
+  if (chartContratos) chartContratos.destroy();
+
+  const tickColor = '#6b6b6b';
+  const gridColor = 'rgba(0,0,0,0.06)';
+  const fontFamily = 'Noto Sans';
+
+  // Proyectos
+  chartProyectos = new Chart(document.getElementById('chart-proyectos'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Querétaro · Irapuato', 'Saltillo · Nuevo Laredo'],
+      datasets: [{ data: [qiTotal, snlTotal], backgroundColor: ['#b08d57', '#10312b'], borderColor: '#fff', borderWidth: 3, hoverOffset: 12 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { color: '#1a1a1a', font: { family: fontFamily, size: 12 }, padding: 16 } },
+        tooltip: { callbacks: { label: (ctx) => {
+          const total = ctx.dataset.data.reduce((a,b)=>a+b);
+          return `${ctx.label}: ${fmt(ctx.parsed)} (${(ctx.parsed/total*100).toFixed(2)}%)`;
+        }}}
+      },
+      cutout: '60%'
+    }
+  });
+
+  // Pago
+  const totalPag = contracts.reduce((s,c) => s + c.montoPagado, 0);
+  const totalPend = contracts.reduce((s,c) => s + c.montoPendiente, 0);
+  chartPago = new Chart(document.getElementById('chart-pago'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Pagado', 'Pendiente'],
+      datasets: [{ data: [totalPag, totalPend], backgroundColor: ['#279a64', '#e8a33d'], borderColor: '#fff', borderWidth: 3, hoverOffset: 12 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { color: '#1a1a1a', font: { family: fontFamily, size: 12 }, padding: 16 } },
+        tooltip: { callbacks: { label: (ctx) => {
+          const total = ctx.dataset.data.reduce((a,b)=>a+b);
+          return `${ctx.label}: ${fmt(ctx.parsed)} (${(ctx.parsed/total*100).toFixed(1)}%)`;
+        }}}
+      },
+      cutout: '60%'
+    }
+  });
+
+  // Contratos log
+  const active = contracts.filter(c => c.montoEstimado > 0).sort((a,b) => b.montoEstimado - a.montoEstimado);
+  chartContratos = new Chart(document.getElementById('chart-contratos'), {
+    type: 'bar',
+    data: {
+      labels: active.map(c => c.id),
+      datasets: [{
+        label: 'Monto estimado',
+        data: active.map(c => c.montoEstimado),
+        backgroundColor: active.map(c => c.color),
+        borderRadius: 4,
+        borderColor: '#fff',
+        borderWidth: 1
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { type: 'logarithmic', ticks: { color: tickColor, callback: (v) => fmtShort(v), font: { family: fontFamily } }, grid: { color: gridColor } },
+        y: { ticks: { color: tickColor, font: { family: 'JetBrains Mono', size: 10 } }, grid: { display: false } }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: (ctx) => {
+          const c = active[ctx.dataIndex];
+          const pTotal = c.proy === 'QI' ? qiTotal : snlTotal;
+          return [`Monto: ${fmt(ctx.parsed.x)}`, `${fmtPct(ctx.parsed.x/pTotal*100, 2)} del proyecto · ${fmtPct(ctx.parsed.x/grandTotal*100, 2)} del total`];
+        }}}
+      }
+    }
+  });
+}
+
+// ============ MODAL ============
+function openModal(id) {
+  const c = contracts.find(x => x.id === id);
+  if (!c) return;
+  const projTotal = c.proy === 'QI' ? qiTotal : snlTotal;
+  const pctP = projTotal > 0 ? (c.montoEstimado/projTotal)*100 : 0;
+  const pctG = (c.montoEstimado/grandTotal)*100;
+
+  document.getElementById('modal-header-content').innerHTML = `
+    <div class="modal-tag">${c.proy === 'QI' ? 'Querétaro · Irapuato' : 'Saltillo · Nuevo Laredo'} · Tramo ${c.tramo} · ${c.tipo === 'OP' ? 'Construcción' : 'Supervisión'}</div>
+    <h2>${c.id}</h2>
+    <div class="modal-object">${c.objeto}</div>
+  `;
+
+  let estimsHTML = '';
+  if (c.estimaciones.length > 0) {
+    estimsHTML = `<h4>Estimaciones registradas (${c.estimaciones.length})</h4><div class="estim-list">${c.estimaciones.map(e => {
+      let cls = 's-aceptada', borderCls = 'pending';
+      if (e.status.includes('PAGO SIAFF')) { cls = 's-paid'; borderCls = 'paid'; }
+      else if (e.status.includes('CxLC')) { cls = 's-cxlc'; borderCls = ''; }
+      else if (e.status.includes('RECHAZADA')) { cls = 's-rechazada'; borderCls = 'rejected'; }
+      return `
+        <div class="estim-item ${borderCls}">
+          <div class="estim-num">${e.num || '—'}</div>
+          <div class="estim-label">${e.concepto}<small>${e.mes}</small></div>
+          <div class="estim-status ${cls}">${e.status}</div>
+          <div class="estim-amt">${fmt(e.monto)}</div>
+        </div>
+      `;
+    }).join('')}</div>`;
+  } else {
+    estimsHTML = '<div style="padding:16px;background:var(--gob-bg-soft);border-radius:6px;color:var(--gob-muted);font-style:italic;text-align:center;">Sin estimaciones registradas</div>';
+  }
+
+  document.getElementById('modal-body').innerHTML = `
+    <div class="modal-stats">
+      <div class="modal-stat">
+        <div class="modal-stat-label">Monto contractual</div>
+        <div class="modal-stat-value">${fmt(c.montoContractual)}</div>
+      </div>
+      <div class="modal-stat">
+        <div class="modal-stat-label">Monto estimado</div>
+        <div class="modal-stat-value">${fmt(c.montoEstimado)}</div>
+      </div>
+      <div class="modal-stat">
+        <div class="modal-stat-label">Pagado</div>
+        <div class="modal-stat-value paid">${fmt(c.montoPagado)}</div>
+      </div>
+      <div class="modal-stat">
+        <div class="modal-stat-label">Pendiente</div>
+        <div class="modal-stat-value pending">${fmt(c.montoPendiente)}</div>
+      </div>
+      <div class="modal-stat">
+        <div class="modal-stat-label">% del proyecto ${c.proy === 'QI' ? 'Q-I' : 'S-NL'}</div>
+        <div class="modal-stat-value" style="color: var(--gob-guinda);">${fmtPct(pctP, 3)}</div>
+      </div>
+      <div class="modal-stat">
+        <div class="modal-stat-label">% del total global</div>
+        <div class="modal-stat-value" style="color: var(--gob-gold);">${fmtPct(pctG, 3)}</div>
+      </div>
+    </div>
+    ${estimsHTML}
+  `;
+
+  document.getElementById('modal').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('active');
+}
+
+// ============ EXPORT ============
+function exportData() {
+  const headers = ['Proyecto','Tramo','Contrato','Tipo','Objeto','Monto contractual','Monto estimado','% del proyecto','% del global','Pagado','Pendiente','Estimaciones'];
+  const rows = contracts.map(c => {
+    const pTotal = c.proy === 'QI' ? qiTotal : snlTotal;
+    const pP = pTotal > 0 ? (c.montoEstimado/pTotal*100).toFixed(4) : '';
+    const pG = (c.montoEstimado/grandTotal*100).toFixed(4);
+    return [c.proy, c.tramo, c.id, c.tipo, c.objeto, c.montoContractual, c.montoEstimado, pP, pG, c.montoPagado, c.montoPendiente, c.estimaciones.length];
+  });
+  const csv = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'estimaciones_attrapi_' + new Date().toISOString().split('T')[0] + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ============ EVENTS ============
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    activeTab = btn.dataset.tab;
+    document.getElementById('panel-' + activeTab).classList.add('active');
+    if (activeTab === 'graficas') setTimeout(renderCharts, 50);
+  });
+});
+
+document.querySelectorAll('.filter-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const f = chip.dataset.filter;
+    document.querySelectorAll(`.filter-chip[data-filter="${f}"]`).forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    if (f === 'proy') filterProy = chip.dataset.value;
+    else if (f === 'tipo') filterTipo = chip.dataset.value;
+    else if (f === 'estado') filterEstado = chip.dataset.value;
+    renderFullTable();
+  });
+});
+
+document.querySelectorAll('#full-table th[data-sort]').forEach(th => {
+  th.addEventListener('click', () => {
+    const k = th.dataset.sort;
+    if (k === sortKey) sortAsc = !sortAsc;
+    else { sortKey = k; sortAsc = false; }
+    renderFullTable();
+  });
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+});
+
+// Init
+renderStats();
+renderStackedBar('qi-bar', 'qi-bar-total', qiList, qiTotal);
+renderStackedBar('snl-bar', 'snl-bar-total', snlList, snlTotal);
+renderLegend('qi-legend', qiList, qiTotal);
+renderLegend('snl-legend', snlList, snlTotal);
+renderProjectTable('qi-tbody', qiList, qiTotal);
+renderProjectTable('snl-tbody', snlList, snlTotal);
+renderFullTable();
+</script>
+
+</body>
+</html>
