@@ -330,11 +330,12 @@ main {
 
 .stat-card .stat-value {
   font-family: 'Noto Serif', serif;
-  font-size: 32px;
+  font-size: 26px;
   font-weight: 500;
   letter-spacing: -0.02em;
   color: var(--gob-text);
-  line-height: 1.1;
+  line-height: 1.15;
+  word-break: break-word;
 }
 
 .stat-card .stat-meta {
@@ -602,6 +603,21 @@ main {
 .data-table .amt.zero { color: var(--gob-muted); }
 .data-table .pct-cell { text-align: right; font-family: 'JetBrains Mono', monospace; font-weight: 600; color: var(--gob-guinda); }
 .data-table .pct-cell.zero { color: var(--gob-muted); font-weight: 400; }
+
+.data-table tfoot { background: var(--gob-bg-soft); border-top: 2px solid var(--gob-guinda); }
+.data-table tfoot tr:hover { background: var(--gob-bg-soft); cursor: default; }
+.data-table tfoot td {
+  padding: 12px 14px;
+  font-weight: 700;
+  border-bottom: none;
+  color: var(--gob-text);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 11px;
+}
+.data-table tfoot td.amt { font-size: 14px; font-weight: 700; text-transform: none; letter-spacing: 0; }
+.data-table tfoot td.pct-cell { font-size: 12px; color: var(--gob-guinda); text-transform: none; letter-spacing: 0; }
+.data-table tfoot td.num { font-size: 12px; text-transform: none; letter-spacing: 0; }
 
 .contract-id {
   font-family: 'JetBrains Mono', monospace;
@@ -1149,12 +1165,12 @@ footer .mono { color: var(--gob-gold-light); }
       </div>
       <div class="stat-card accent">
         <div class="stat-label">Contrato más representativo</div>
-        <div class="stat-value" id="qi-stat-top" style="font-size:18px;">—</div>
+        <div class="stat-value" id="qi-stat-top">—</div>
         <div class="stat-meta" id="qi-stat-top-meta">—</div>
       </div>
       <div class="stat-card neutral">
         <div class="stat-label">Pagado / Pendiente</div>
-        <div class="stat-value" id="qi-stat-pp" style="font-size:18px;">—</div>
+        <div class="stat-value" id="qi-stat-pp">—</div>
         <div class="stat-meta" id="qi-stat-pp-meta">—</div>
       </div>
       <div class="stat-card neutral">
@@ -1185,6 +1201,7 @@ footer .mono { color: var(--gob-gold-light); }
             </tr>
           </thead>
           <tbody id="qi-tbody"></tbody>
+          <tfoot id="qi-tfoot"></tfoot>
         </table>
       </div>
     </div>
@@ -1203,12 +1220,12 @@ footer .mono { color: var(--gob-gold-light); }
       </div>
       <div class="stat-card accent">
         <div class="stat-label">Contrato más representativo</div>
-        <div class="stat-value" id="snl-stat-top" style="font-size:18px;">—</div>
+        <div class="stat-value" id="snl-stat-top">—</div>
         <div class="stat-meta" id="snl-stat-top-meta">—</div>
       </div>
       <div class="stat-card neutral">
         <div class="stat-label">Pagado / Pendiente</div>
-        <div class="stat-value" id="snl-stat-pp" style="font-size:18px;">—</div>
+        <div class="stat-value" id="snl-stat-pp">—</div>
         <div class="stat-meta" id="snl-stat-pp-meta">—</div>
       </div>
       <div class="stat-card neutral">
@@ -1239,6 +1256,7 @@ footer .mono { color: var(--gob-gold-light); }
             </tr>
           </thead>
           <tbody id="snl-tbody"></tbody>
+          <tfoot id="snl-tfoot"></tfoot>
         </table>
       </div>
     </div>
@@ -1285,6 +1303,7 @@ footer .mono { color: var(--gob-gold-light); }
             </tr>
           </thead>
           <tbody id="full-tbody"></tbody>
+          <tfoot id="full-tfoot"></tfoot>
         </table>
       </div>
     </div>
@@ -1540,6 +1559,25 @@ function renderProjectTable(tbodyId, list, total) {
       </tr>
     `;
   }).join('');
+
+  const tfootId = tbodyId.replace('-tbody','-tfoot');
+  const tfoot = document.getElementById(tfootId);
+  if (tfoot) {
+    const sumMonto = list.reduce((s,c) => s + c.montoEstimado, 0);
+    const sumPct = list.reduce((s,c) => s + (total > 0 ? (c.montoEstimado/total)*100 : 0), 0);
+    const sumEstim = list.reduce((s,c) => s + c.estimaciones.length, 0);
+    tfoot.innerHTML = `
+      <tr>
+        <td>Total (${list.length})</td>
+        <td>—</td>
+        <td>—</td>
+        <td class="amt">${fmt(sumMonto)}</td>
+        <td class="pct-cell">${fmtPct(sumPct, 2)}</td>
+        <td>—</td>
+        <td class="num">${sumEstim}</td>
+      </tr>
+    `;
+  }
 }
 
 // Full table
@@ -1596,6 +1634,28 @@ function renderFullTable() {
       </tr>
     `;
   }).join('');
+
+  const tfoot = document.getElementById('full-tfoot');
+  if (tfoot) {
+    const sumMonto = filtered.reduce((s,c) => s + c.montoEstimado, 0);
+    const sumPctP = filtered.reduce((s,c) => {
+      const t = c.proy === 'QI' ? qiTotal : snlTotal;
+      return s + (t > 0 ? (c.montoEstimado/t)*100 : 0);
+    }, 0);
+    const sumPctG = filtered.reduce((s,c) => s + (c.montoEstimado/grandTotal)*100, 0);
+    tfoot.innerHTML = `
+      <tr>
+        <td>Total (${filtered.length})</td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+        <td class="amt">${fmt(sumMonto)}</td>
+        <td class="pct-cell">${fmtPct(sumPctP, 2)}</td>
+        <td class="pct-cell">${fmtPct(sumPctG, 2)}</td>
+        <td>—</td>
+      </tr>
+    `;
+  }
 
   document.querySelectorAll('#full-table th').forEach(th => {
     th.classList.remove('sorted','asc');
