@@ -729,19 +729,19 @@ main {
 .section-panel { display: none; }
 .section-panel.active { display: block; animation: fadeIn 0.3s ease; }
 
-/* ============ DICCO IFRAME ============ */
-#panel-dicco.active { padding: 0; margin: 0 -32px -64px; }
-#dicco-frame {
-  display: block;
-  width: 100%;
-  height: calc(100vh - 220px);
-  min-height: 760px;
-  border: 0;
+/* ============ DICCO ============ */
+/* El contenido DICCO se inyecta inline dentro del panel desde el
+   <template id="dicco-source"> al final del body. El CSS de DICCO se
+   aísla vía @scope (#panel-dicco) — ver loadDiccoInline() — así no
+   choca con los estilos de SPAC pero sí cubre todo el contenido DICCO.
+   El panel rompe el ancho del main para verse edge-to-edge guinda. */
+#panel-dicco.active {
+  padding: 0;
+  margin: 0 calc(50% - 50vw) -64px;
+  width: 100vw;
+  max-width: 100vw;
   background: #691c32;
-}
-@media (max-width: 720px) {
-  #panel-dicco.active { margin: 0 -16px -32px; }
-  #dicco-frame { height: calc(100vh - 180px); }
+  min-height: calc(100vh - 240px);
 }
 
 @keyframes fadeIn {
@@ -1054,14 +1054,6 @@ footer .mono { color: var(--gob-gold-light); }
 </head>
 <body>
 
-<!-- Banner gob.mx style -->
-<div class="gob-banner">
-  <div class="gob-banner-inner">
-    <span>Gobierno de México · ATTRAPI</span>
-    <span class="mono" id="current-date"></span>
-  </div>
-</div>
-
 <!-- Header institucional -->
 <header class="institutional-header">
   <div class="header-inner">
@@ -1091,11 +1083,11 @@ footer .mono { color: var(--gob-gold-light); }
 <nav class="tab-nav">
   <div class="tab-nav-inner">
     <button class="tab-btn active" data-tab="resumen">Resumen</button>
+    <button class="tab-btn" data-tab="dicco">DICCO</button>
     <button class="tab-btn" data-tab="qi">Querétaro · Irapuato <span class="tab-num">8</span></button>
     <button class="tab-btn" data-tab="snl">Saltillo · Nuevo Laredo <span class="tab-num">13</span></button>
     <button class="tab-btn" data-tab="detalle">Detalle por contrato</button>
     <button class="tab-btn" data-tab="graficas">Gráficas</button>
-    <button class="tab-btn" data-tab="dicco">DICCO</button>
   </div>
 </nav>
 
@@ -1352,9 +1344,9 @@ footer .mono { color: var(--gob-gold-light); }
   </section>
 
   <!-- ============ DICCO ============ -->
-  <section class="section-panel" id="panel-dicco">
-    <iframe id="dicco-frame" title="DICCO · Subdirección de Procesos Administrativos de Construcción"></iframe>
-  </section>
+  <!-- El contenido se inyecta inline desde <template id="dicco-source">
+       la primera vez que se entra al tab. Ver loadDiccoInline(). -->
+  <section class="section-panel" id="panel-dicco"></section>
 </main>
 
 <!-- Modal -->
@@ -1462,9 +1454,6 @@ let activeTab = 'resumen';
 let filterProy = 'all', filterTipo = 'all', filterEstado = 'all';
 let sortKey = 'monto', sortAsc = false;
 let chartProyectos, chartPago, chartContratos;
-
-// Date
-document.getElementById('current-date').textContent = new Date().toLocaleDateString('es-MX', { day:'2-digit', month:'long', year:'numeric' });
 
 // ============ STACKED BAR ============
 function getTextColor(hex) {
@@ -1872,25 +1861,85 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     activeTab = btn.dataset.tab;
     document.getElementById('panel-' + activeTab).classList.add('active');
     if (activeTab === 'graficas') setTimeout(renderCharts, 50);
-    if (activeTab === 'dicco') loadDiccoFrame();
+    if (activeTab === 'dicco') loadDiccoInline();
   });
 });
 
-// Carga perezosa del iframe DICCO: el HTML completo está embebido en el
-// <template id="dicco-source"> al final del body, así que no hay request
-// extra a la red. Solo se inyecta la primera vez que se entra al tab.
+// Inyección inline del contenido DICCO. El HTML completo está dentro de
+// <template id="dicco-source"> — lo parseamos, transformamos su CSS para
+// aislarlo dentro de #panel-dicco usando @scope, y lo montamos directo
+// en el panel. Resultado: se ve y se siente como parte nativa de SPAC,
+// sin scroll interno ni bordes de iframe. La sincronización con Google
+// Sheets de DICCO sigue funcionando porque sus scripts se re-ejecutan.
 let _diccoLoaded = false;
-function loadDiccoFrame() {
+function loadDiccoInline() {
   if (_diccoLoaded) return;
-  const tpl = document.getElementById('dicco-source');
-  const frame = document.getElementById('dicco-frame');
-  if (!tpl || !frame) return;
-  // El DOCTYPE no sobrevive dentro de <template>, lo prependemos manualmente
-  // para que el iframe renderice en modo estándar (no quirks).
-  let html = tpl.innerHTML.trim();
-  if (!/^<!DOCTYPE/i.test(html)) html = '<!DOCTYPE html>\n' + html;
-  frame.srcdoc = html;
   _diccoLoaded = true;
+
+  const tpl = document.getElementById('dicco-source');
+  const panel = document.getElementById('panel-dicco');
+  if (!tpl || !panel) return;
+
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(tpl.innerHTML, 'text/html');
+
+  // 1. Transformar y reubicar todos los <style> al <head>.
+  const styleParts = [];
+  doc.querySelectorAll('style').forEach(styleEl => {
+    let css = styleEl.textContent;
+
+    // :root → #panel-dicco para que las CSS variables vivan en el panel.
+    css = css.replace(/:root\b/g, '#panel-dicco');
+
+    // Extraemos `body.modal-open { overflow: hidden }` como regla GLOBAL
+    // (DICCO añade la clase al body real para bloquear scroll de página
+    // cuando abre un modal — eso debe seguir funcionando fuera del scope).
+    let modalOpenRules = '';
+    css = css.replace(/body\.modal-open\s*\{[^}]*\}/g, (m) => {
+      modalOpenRules += m + '\n';
+      return '';
+    });
+
+    // body → #panel-dicco (pero no body.modal-open ya extraído)
+    css = css.replace(/(^|[\s,{}])body\b/g, '$1#panel-dicco');
+
+    // html { ... } → drop. Las reglas html de DICCO (scroll-behavior,
+    // overflow-y: scroll) no deben afectar el documento entero de SPAC.
+    css = css.replace(/(^|\})\s*html\b[^{]*\{[^}]*\}/g, '$1');
+
+    // Wrap todo en @scope para que los selectores de DICCO solo apliquen
+    // dentro del panel. SPAC y DICCO comparten clases como .modal-overlay,
+    // .modal, .modal-header, etc. — el scope las separa limpiamente.
+    const scoped = `@scope (#panel-dicco) {\n${css}\n}\n${modalOpenRules}`;
+    styleParts.push(scoped);
+  });
+
+  if (styleParts.length) {
+    const styleEl = document.createElement('style');
+    styleEl.id = 'dicco-styles';
+    styleEl.textContent = styleParts.join('\n');
+    document.head.appendChild(styleEl);
+  }
+
+  // 2. Limpiar el body de DICCO antes de mover su contenido al panel.
+  const body = doc.body;
+  // El botón "Regresar" apunta fuera de SPAC, no aplica aquí.
+  body.querySelectorAll('.back-btn').forEach(el => el.remove());
+
+  // 3. Mover el contenido al panel (preservando el orden y los scripts).
+  while (body.firstChild) {
+    panel.appendChild(body.firstChild);
+  }
+
+  // 4. Re-crear los <script> para que el navegador los ejecute (los
+  //    scripts adoptados desde un Document parseado con DOMParser no se
+  //    ejecutan automáticamente al insertarse en el DOM activo).
+  panel.querySelectorAll('script').forEach(oldScript => {
+    const newScript = document.createElement('script');
+    if (oldScript.src) newScript.src = oldScript.src;
+    newScript.textContent = oldScript.textContent;
+    oldScript.parentNode.replaceChild(newScript, oldScript);
+  });
 }
 
 document.querySelectorAll('.filter-chip').forEach(chip => {
